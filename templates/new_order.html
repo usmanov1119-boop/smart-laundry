@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Checkout — Smart Laundry{% endblock %}
+{% block content %}
+<div class="container page">
+  <div class="page-head"><div><span class="eyebrow">Checkout</span><h1>Your order</h1></div><a class="btn ghost" href="{{ url_for('services') }}">+ Add items</a></div>
+
+  <ol class="progress" id="progress" aria-label="Checkout steps">
+    <li data-p="1"><span class="n">1</span>Items</li><li data-p="2"><span class="n">2</span>Contacts and address</li>
+    <li data-p="3"><span class="n">3</span>Time and return</li><li data-p="4"><span class="n">4</span>Payment</li><li data-p="5"><span class="n">5</span>Confirm</li>
+  </ol>
+
+  <div class="checkout">
+    <form id="checkout" novalidate autocomplete="on">
+
+      <section class="step-panel card" data-step="1" aria-labelledby="s1">
+        <h2 id="s1">Check your cart</h2>
+        <div id="lines"></div>
+        <div class="field" style="margin:18px 0 0"><label for="promo">Promo code</label>
+          <div class="promo"><input id="promo" class="input" placeholder="For example, WELCOME10" autocomplete="off" maxlength="20"><button class="btn ghost" type="button" id="promo-apply">Apply</button></div>
+          <span class="hint" id="promo-msg">Hint: WELCOME10 (−10%) or STUDENT15 (−15%).</span></div>
+      </section>
+
+      <section class="step-panel card" data-step="2" aria-labelledby="s2">
+        <h2 id="s2">Contacts and pickup address</h2>
+        <div class="row">
+          <div class="field"><label for="f-name">Name</label><input class="input" id="f-name" name="name" autocomplete="name" required><span class="err">Enter your name (at least 2 letters).</span></div>
+          <div class="field"><label for="f-phone">Phone</label><input class="input" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 700 123 45 67" required><span class="err">Use the format +7 700 123 45 67.</span></div>
+        </div>
+        <div class="field"><label for="f-email">E-mail <span class="muted">(optional)</span></label><input class="input" id="f-email" name="email" type="email" autocomplete="email"><span class="err">Check the e-mail.</span></div>
+        <div class="field" id="saved-wrap" hidden><span class="label">Saved addresses</span><div class="filters" id="saved"></div></div>
+        <div class="row">
+          <div class="field"><label for="f-city">City</label><select class="input" id="f-city" name="city" autocomplete="address-level2"><option>Almaty</option><option>Astana</option><option>Shymkent</option><option>Talgar</option><option>Other city</option></select></div>
+          <div class="field"><label for="f-street">Street</label><input class="input" id="f-street" name="street" autocomplete="address-line1" required><span class="err">Enter the street.</span></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="f-house">Building</label><input class="input" id="f-house" name="house" required><span class="err">Enter the building number.</span></div>
+          <div class="field"><label for="f-apt">Apartment / office</label><input class="input" id="f-apt" name="apt"></div>
+        </div>
+        <label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="f-save"> Save the address in my account</label>
+      </section>
+
+      <section class="step-panel card" data-step="3" aria-labelledby="s3">
+        <h2 id="s3">When should the courier come</h2>
+        <div class="field"><label for="f-date">Pickup date</label><input class="input" id="f-date" name="date" type="date" required style="max-width:240px"><span class="err">Choose a date within the next 14 days.</span></div>
+        <fieldset class="field" style="border:0;padding:0;margin:0 0 16px"><legend class="label" style="margin-bottom:8px">Time window</legend>
+          <div class="opt-grid" id="slots"></div><span class="err" id="slot-err" style="display:none;color:var(--bad);font-size:.82rem;margin-top:6px">Choose a time.</span></fieldset>
+        <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label" style="margin-bottom:8px">How you get your clean items</legend>
+          <div class="opt-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+            <label class="opt"><input type="radio" name="receive" value="courier" checked><span>Courier brings them<small>to the same address</small></span></label>
+            <label class="opt"><input type="radio" name="receive" value="pickup"><span>I will pick up myself<small>pickup point (demo): Almaty, Abay Ave 10</small></span></label></div></fieldset>
+      </section>
+
+      <section class="step-panel card" data-step="4" aria-labelledby="s4">
+        <h2 id="s4">Payment and comment</h2>
+        <fieldset class="field" style="border:0;padding:0"><legend class="label" style="margin-bottom:8px">Payment method</legend>
+          <div class="opt-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+            <label class="opt"><input type="radio" name="payment" value="cash" checked><span>Cash<small>to the courier on receipt</small></span></label>
+            <label class="opt"><input type="radio" name="payment" value="card"><span>Card to the courier<small>via terminal</small></span></label>
+            <label class="opt"><input type="radio" name="payment" value="qr"><span>Kaspi QR<small>to the courier on receipt</small></span></label></div></fieldset>
+        <p class="notice info" style="margin-bottom:16px">There is no online payment in this version. No money is charged: you pay the courier when you receive your items.</p>
+        <div class="field"><label for="f-comment">Order comment <span class="muted">(optional)</span></label><textarea class="input" id="f-comment" name="comment" maxlength="300" placeholder="Door code, floor, notes about the items…"></textarea><span class="hint"><span id="cc">0</span>/300</span></div>
+      </section>
+
+      <section class="step-panel card" data-step="5" aria-labelledby="s5">
+        <h2 id="s5">Review and confirm</h2>
+        <dl class="review-list" id="review"></dl>
+        <label class="field" style="margin:20px 0 0;flex-direction:row;gap:10px;align-items:flex-start"><input type="checkbox" id="f-agree" style="margin-top:4px"><span style="font-size:.9rem">I have checked the items and address and agree to the processing of my contact details to fulfil the order.</span></label>
+        <span class="err" id="agree-err" style="display:none;color:var(--bad);font-size:.82rem">Please confirm your consent.</span>
+        <div id="submit-error" class="inline-error" style="display:none;margin-top:14px"></div>
+      </section>
+
+      <div class="step-nav no-print"><button class="btn ghost" type="button" id="back">Back</button><button class="btn" type="button" id="next">Next</button></div>
+    </form>
+
+    <aside class="card sticky-sum" aria-label="Order total">
+      <h2>Total</h2>
+      <div id="summary"></div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/checkout.js') }}"></script>{% endblock %}

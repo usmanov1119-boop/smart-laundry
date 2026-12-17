@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% set o = data.order %}
+{% block title %}Order #{{ o.id }} — Smart Laundry{% endblock %}
+{% block content %}
+<div class="container page" data-order="{{ o.id }}">
+  <div class="page-head">
+    <div><a class="hint" href="{{ url_for('dashboard') }}#orders">← All orders</a>
+      <h1 style="margin-top:6px">Order #{{ o.id }} <span class="status {{ o.status }}" style="vertical-align:middle">{{ label_of(o.status) }}</span></h1></div>
+    <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap">
+      {% if g.user.role != 'admin' %}<button class="btn soft" type="button" id="repeat">{{ icon('repeat') }} Repeat order</button>{% endif %}
+      <button class="btn ghost" type="button" onclick="window.print()">Print</button>
+      {% if can_cancel %}<button class="btn danger" type="button" id="cancel">Cancel order</button>{% endif %}
+    </div>
+  </div>
+  {% if can_cancel %}<form id="cancel-form" method="post" action="{{ url_for('cancel_order', order_id=o.id) }}" hidden></form>{% endif %}
+
+  <div class="track">
+    <div>
+      <section class="card">
+        <h2>Order status</h2>
+        {% if o.status == 'cancelled' %}
+          <div class="state bad" style="padding:20px"><div class="ico">{{ icon('alert') }}</div><h3>Order cancelled</h3><p class="muted">No items were collected. You can place a new order at any time.</p></div>
+        {% else %}
+        <ol class="timeline" id="timeline">
+          {% for step in steps %}
+          {% set cls = 'current' if loop.index0 == current and o.status != 'delivered' else ('done' if loop.index0 <= current else '') %}
+          <li class="{{ cls }}" {% if cls == 'current' %}aria-current="step"{% endif %}>
+            <span class="dot">{% if cls == 'done' %}{{ icon('check') }}{% else %}{{ loop.index }}{% endif %}</span>
+            <div><div class="tt">{{ step }}</div>
+              <div class="st">{% if loop.index0 == 0 %}{{ o.created_at[:16] }}{% elif cls == 'current' %}Now · updated {{ o.updated_at[:16] }}{% elif cls == 'done' and loop.index0 == current %}{{ o.updated_at[:16] }}{% elif cls == '' %}Expected{% else %}Done{% endif %}</div></div>
+          </li>
+          {% endfor %}
+        </ol>
+        <p class="hint" style="margin-top:18px">The steps "Courier assigned" and "Items received" are shown once the order is accepted. The database stores five statuses: accepted, washing, drying, ready, delivered.</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h2>Order items</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Service</th><th>Qty</th><th>Price</th><th class="right">Amount</th></tr></thead>
+          <tbody>{% for i in data['items'] %}<tr><td>{{ item_title(i) }}</td><td>{{ i.qty }}</td><td class="nowrap">{{ money(i.unit_price) }} ₸</td><td class="right nowrap">{{ money(i.line_total) }} ₸</td></tr>{% endfor %}</tbody>
+          <tfoot>
+            <tr><td colspan="3" class="right muted">Amount</td><td class="right nowrap">{{ money(o.subtotal) }} ₸</td></tr>
+            {% if o.discount_amount %}<tr><td colspan="3" class="right muted">Discount: {{ {'Bulk order': 'bulk', 'Loyalty': 'loyalty', 'Promo code': 'promo code'}.get(o.discount_name, o.discount_name) }}</td><td class="right nowrap">−{{ money(o.discount_amount) }} ₸</td></tr>{% endif %}
+            <tr><td colspan="3" class="right"><b>Total</b></td><td class="right nowrap"><b>{{ money(o.total) }} ₸</b></td></tr>
+          </tfoot></table></div>
+      </section>
+    </div>
+
+    <aside>
+      <section class="card">
+        <h2>Details</h2>
+        <div class="kv">
+          <div><span>Number</span><span>№{{ o.id }}</span></div>
+          <div><span>Customer</span><span>{{ o.username }}</span></div>
+          <div><span>Created</span><span>{{ o.created_at[:16] }}</span></div>
+          {% if o.status not in ('cancelled', 'delivered') %}<div><span>Estimated delivery</span><span>{{ eta.strftime('%d.%m.%Y') }}</span></div>{% endif %}
+          <div><span>Items</span><span>{{ data['items']|sum(attribute='qty') }}</span></div>
+          <div><span>Cost</span><span>{{ money(o.total) }} ₸</span></div>
+        </div>
+      </section>
+      <section class="card" id="meta-card">
+        <h2>Courier and payment</h2>
+        <div class="kv" id="meta"><p class="muted">Courier request details are stored in the browser where the order was placed.</p></div>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/order.js') }}"></script>{% endblock %}

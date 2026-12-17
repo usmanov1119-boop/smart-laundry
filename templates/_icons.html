@@ -1,0 +1,45 @@
+{# Line-art garment silhouettes and UI icons. Use: {{ icon('coat') }} #}
+{% macro icon(name) -%}
+{%- set p = {
+ 'shirt': '<path d="M22 8 8 17l5 10 7-3v30h24V24l7 3 5-10-14-9c-2 5-6 7-10 7s-8-2-10-7z"/>',
+ 'trousers': '<path d="M18 7h28l4 50H36L32 26l-4 31H14z"/><path d="M18 14h28"/>',
+ 'coat': '<path d="M23 7 10 15l2 43h15V28h10v30h15l2-43-13-8-9 11z"/><path d="M32 18v40M27 34h-2M39 34h2"/>',
+ 'jacket': '<path d="M22 8 8 17l3 26h9V56h24V43h9l3-26-14-9c-2 5-6 7-10 7s-8-2-10-7z"/><path d="M32 15v41"/>',
+ 'shoes': '<path d="M7 40c0-5 5-8 9-8l7-6c4 6 12 9 21 9 7 0 13 3 13 9v4H7z"/><path d="M7 50h50M27 31l3 4M34 33l3 4"/>',
+ 'suit': '<path d="M22 7 10 16l3 40h38l3-40-12-9-10 16z"/><path d="M32 23l-5 34M32 23l5 34M32 30v1M32 39v1"/>',
+ 'dress': '<path d="M25 7h-3l2 17-9 33h38l-9-33 2-17h-3c-1 6-5 8-7 8s-6-2-7-8z"/><path d="M24 24h16"/>',
+ 'bedding': '<path d="M6 46V22h52v24M6 36h52M6 52v-6M58 52v-6"/><rect x="11" y="26" width="16" height="9" rx="4"/><rect x="31" y="26" width="16" height="9" rx="4"/>',
+ 'leather': '<path d="M12 26h40l4 31H8z"/><path d="M21 26c0-13 22-13 22 0M24 38h16"/>',
+ 'silk': '<path d="M8 14c10 6 18-5 28 0s14 2 20-2v36c-6 4-12 7-20 2s-18 4-28-2z"/><path d="M22 18v34M38 16v34"/>',
+ 'bag': '<path d="M12 22h40l4 36H8z"/><path d="M22 22v-4a10 10 0 0 1 20 0v4"/>',
+ 'cart': '<circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M1 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 6H5"/>',
+ 'menu': '<path d="M4 7h16M4 12h16M4 17h16"/>',
+ 'close': '<path d="M6 6l12 12M18 6 6 18"/>',
+ 'search': '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ 'home': '<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',
+ 'grid': '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ 'box': '<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',
+ 'user': '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+ 'pin': '<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ 'card': '<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>',
+ 'bell': '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>',
+ 'gift': '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8c-3 0-5-1-5-3s3-2 5 3c2-5 5-5 5-3s-2 3-5 3"/>',
+ 'settings': '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
+ 'check': '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+ 'truck': '<path d="M2 6h12v10H2zM14 10h4l4 3v3h-8M6 19a2 2 0 1 0 0-.01M18 19a2 2 0 1 0 0-.01"/>',
+ 'shield': '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ 'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ 'leaf': '<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19c3-5 6-8 10-10"/>',
+ 'sparkle': '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+ 'alert': '<path d="M12 3 2 20h20zM12 10v5M12 18v.5"/>',
+ 'inbox': '<path d="M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6H3v-6z"/>',
+ 'repeat': '<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>',
+ 'phone': '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>'
+} -%}
+{%- set filled = name in ['shirt','trousers','coat','jacket','shoes','suit','dress','bedding','leather','silk','bag'] -%}
+{%- if filled -%}
+<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ p[name]|safe }}</svg>
+{%- else -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ p[name]|safe }}</svg>
+{%- endif -%}
+{%- endmacro %}

@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Smart Laundry — spotless clean without the hassle{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="pill">{{ icon('truck') }} Free pickup and delivery</span>
+      <h1>Spotless clean. <em>without the hassle</em></h1>
+      <p class="lead">Choose your items, see the exact price and call a courier for a convenient time. We clean everything with care and bring it back fresh. Follow the order status in your account.</p>
+      <div class="hero-cta">
+        <a class="btn lg" href="{{ url_for('new_order') }}">Place order</a>
+        <a class="btn lg ghost" href="#prices">See prices</a>
+      </div>
+      <div class="hero-facts">
+        <div><b>Courier</b>picks up and delivers</div>
+        <div><b>from 2 days</b>regular cleaning time</div>
+        <div><b>Instant price</b>no surprises on delivery</div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg class="scene" viewBox="0 0 400 408" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6f3"/><stop offset="1" stop-color="#7fc6df"/></linearGradient>
+          <clipPath id="door"><circle cx="200" cy="228" r="70"/></clipPath>
+        </defs>
+        <circle cx="330" cy="70" r="120" fill="#ffffff" opacity=".55"/><circle cx="40" cy="360" r="110" fill="#ffffff" opacity=".45"/>
+        <rect x="76" y="58" width="248" height="300" rx="30" fill="#ffffff"/>
+        <rect x="76" y="58" width="248" height="300" rx="30" fill="none" stroke="#dfe7ea" stroke-width="2"/>
+        <rect x="76" y="58" width="248" height="62" rx="30" fill="#f3f6f6"/>
+        <circle cx="116" cy="90" r="14" fill="#e3ebed"/><circle cx="116" cy="90" r="4" fill="#0e8a6f"/>
+        <rect x="150" y="82" width="78" height="16" rx="8" fill="#e3ebed"/><circle cx="290" cy="90" r="6" fill="#0e8a6f"/><circle cx="268" cy="90" r="6" fill="#d2dbde"/>
+        <circle cx="200" cy="228" r="92" fill="#e9eff1"/><circle cx="200" cy="228" r="80" fill="#cfd9dc"/>
+        <circle cx="200" cy="228" r="70" fill="url(#water)"/>
+        <g clip-path="url(#door)">
+          <g class="drum-spin" style="transform-origin:200px 228px">
+            <path d="M120 232c18-14 36 14 54 0s36-14 54 0 36 14 54 0v80H120z" fill="#ffffff" opacity=".55"/>
+            <g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".95"><path d="M176 196l-14 9 4 14 10-3v26h30v-26l10 3 4-14-14-9c-2 5-6 7-10 7s-9-2-10-7z"/></g>
+          </g>
+          <circle cx="170" cy="200" r="5" fill="#fff" opacity=".7"/><circle cx="232" cy="256" r="7" fill="#fff" opacity=".6"/><circle cx="220" cy="190" r="3" fill="#fff" opacity=".8"/>
+        </g>
+        <path d="M148 186a70 70 0 0 1 40-30" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+        <rect x="150" y="334" width="100" height="8" rx="4" fill="#e3ebed"/>
+      </svg>
+      {# Photo slot: put a photo at static/img/hero.jpg. If the file is missing the illustration stays. #}
+      <img class="ph" src="{{ url_for('static', filename='img/hero.jpg') }}" alt="" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
+      <div class="float-card b"><span class="thumb" style="width:38px;height:38px">{{ icon('truck') }}</span><div><b>Courier at your door</b>in your chosen time window</div></div>
+      <div class="float-card a"><span class="thumb t2" style="width:38px;height:38px">{{ icon('shield') }}</span><div><b>Quality check</b>before every delivery</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section tint" id="catalog">
+  <div class="container">
+    <div class="section-head reveal"><span class="eyebrow">Catalog</span><h2>What we clean</h2><p>Eight categories, from everyday shirts to leather and silk. Pick a category to see its services.</p></div>
+    <div class="grid cat-grid">
+      {% for c in catalog.categories %}
+      <a class="cat-card reveal" href="{{ url_for('services') }}?cat={{ c.id }}">
+        <span class="thumb t{{ loop.index }}">{{ icon(c.icon) }}</span>
+        <div><h3>{{ c.name }}</h3><p>{{ c.text }}</p></div>
+        <div class="from"><span>from <b>{{ money(c['from']) }} ₸</b></span><span class="go">Choose →</span></div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="container">
+    <div class="section-head reveal"><span class="eyebrow">How it works</span><h2>Four steps to clean clothes</h2></div>
+    <div class="grid steps">
+      <div class="step reveal"><div class="n">1</div><h3>Choose your items</h3><p>Build your order in the catalog and place it in a couple of minutes.</p></div>
+      <div class="step reveal"><div class="n">2</div><h3>Courier collects</h3><p>Arrives at your address in the time window you chose.</p></div>
+      <div class="step reveal"><div class="n">3</div><h3>We clean</h3><p>Professional washing and dry cleaning, then a quality check.</p></div>
+      <div class="step reveal"><div class="n">4</div><h3>We bring them back clean</h3><p>We deliver the items back and you earn bonus points.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section tint" id="why">
+  <div class="container split">
+    <div class="reveal">
+      <span class="eyebrow">Why Smart Laundry</span>
+      <h2>Why people trust us with their clothes</h2>
+      <div class="acc">
+        <details name="why" open>
+          <summary><span class="ic">{{ icon('truck') }}</span>Pickup and delivery included</summary>
+          <p>We collect your items and bring them back in the time window you choose, so there are no trips to the dry cleaner. You can follow every stage in your account.</p>
+        </details>
+        <details name="why">
+          <summary><span class="ic">{{ icon('check') }}</span>You know the price in advance</summary>
+          <p>The price is calculated before checkout by the same server that places the order, and it does not change on delivery. Bonus points and promo codes are counted at checkout.</p>
+        </details>
+        <details name="why">
+          <summary><span class="ic">{{ icon('shield') }}</span>Careful cleaning and quality check</summary>
+          <p>Gentle programs for silk, wool, leather and suede. Every item is checked before packing, and you earn 1 bonus point for every 100 ₸.</p>
+        </details>
+      </div>
+      <a class="btn" href="{{ url_for('new_order') }}" style="margin-top:22px">Place order</a>
+    </div>
+    <div class="photo-slot arch reveal">
+      <div class="fallback">{{ icon('shield') }}</div>
+      {# Photo slot: static/img/care.jpg #}
+      <img class="ph" src="{{ url_for('static', filename='img/care.jpg') }}" alt="" loading="lazy" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal"><span class="eyebrow">Popular</span><h2>What people order most often</h2></div>
+    <div class="grid svc-grid">
+      {% for key, service in [('coat', 'dry_clean'), ('shirt', 'wash'), ('bedding', 'wash')] %}
+      {% set it = (catalog['items'] | selectattr('key', 'equalto', key) | list)[0] %}
+      <article class="svc-card reveal">
+        <span class="thumb t{{ loop.index + 1 }}">{{ icon(key) }}</span>
+        <div class="svc-body">
+          <div><h3>{{ service_labels[service] }}: {{ it.name|lower }}</h3><p>{{ it.text }}</p></div>
+          <div class="svc-meta"><span class="price">{{ money(it.prices[service]) }} ₸</span><span class="days">{{ it.days }} days</span></div>
+          <button class="btn soft" type="button" data-quick-add="{{ key }}" data-service="{{ service }}">Add to cart</button>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container band reveal">
+    <div class="photo-slot wide">
+      <div class="fallback">{{ icon('dress') }}</div>
+      {# Photo slot: static/img/delicate.jpg #}
+      <img class="ph" src="{{ url_for('static', filename='img/delicate.jpg') }}" alt="" loading="lazy" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
+    </div>
+    <div class="band-text">
+      <span class="eyebrow">Delicate care</span>
+      <h2>Special approach for dresses and delicate fabrics</h2>
+      <p>Silk, lace and evening dresses are inspected before cleaning, processed with gentle programs and checked again before delivery.</p>
+      <a class="btn" href="{{ url_for('services') }}?cat=dresses">View services</a>
+    </div>
+  </div>
+</section>
+
+<section class="section tint" id="calculator">
+  <div class="container">
+    <div class="section-head reveal"><span class="eyebrow">Calculator</span><h2>Get the price in 10 seconds</h2><p>The same server that later places the order does the calculation, so the price will match.</p></div>
+    <div class="calc reveal">
+      <div class="calc-form">
+        <div class="field"><label for="c-garment">What are we cleaning</label>
+          <select id="c-garment" class="input">{% for it in catalog['items'] %}<option value="{{ it.key }}">{{ it.name }}</option>{% endfor %}</select></div>
+        <div class="field"><span class="label" id="c-service-l">Service</span><div class="seg" id="c-service" role="group" aria-labelledby="c-service-l"></div></div>
+        <div class="field"><span class="label" id="c-qty-l">Quantity</span>
+          <div class="stepper" role="group" aria-labelledby="c-qty-l" style="align-self:flex-start"><button type="button" id="c-dec" aria-label="Less">−</button><output id="c-qty">1</output><button type="button" id="c-inc" aria-label="More">+</button></div></div>
+        <div class="field" style="margin-bottom:0"><span class="label">Extras</span><div class="extras wrap" id="c-extras"></div></div>
+      </div>
+      <div class="calc-out" aria-live="polite">
+        <span style="color:#aeb8c0;font-size:.85rem">Estimated cost</span>
+        <div class="big" id="c-total">—</div>
+        <hr>
+        <div class="sum-row"><span>Price per item</span><b id="c-unit">—</b></div>
+        <div class="sum-row"><span>Discount</span><b id="c-disc">—</b></div>
+        <p id="c-err" class="hint" style="color:#ff9f93"></p>
+        <p class="hint" style="color:#8c969f">A 10% discount applies from 10 items. Bonuses and promo codes are taken into account at checkout.</p>
+        <button class="btn lg" type="button" id="c-add">Add to cart</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="prices">
+  <div class="container">
+    <div class="section-head reveal"><span class="eyebrow">Prices</span><h2>Transparent prices</h2><p>Price per item, in tenge. Extras: stain removal +200 ₸, fragrance +100 ₸, express +30%.</p></div>
+    <div class="card reveal"><div class="table-wrap"><table class="price-table">
+      <thead><tr><th>Item</th><th>Wash</th><th>Dry clean</th><th>Iron</th><th>Lead time</th></tr></thead>
+      <tbody>{% for it in catalog['items'] %}
+        <tr><td>{{ it.name }}</td>
+          {% for s in ['wash', 'dry_clean', 'iron'] %}<td class="nowrap">{% if it.prices[s] is defined %}{{ money(it.prices[s]) }} ₸{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}
+          <td class="nowrap">{{ it.days }} days</td></tr>{% endfor %}
+      </tbody></table></div></div>
+  </div>
+</section>
+
+<section class="section tint">
+  <div class="container">
+    <div class="section-head reveal"><span class="eyebrow">Result</span><h2>Before and after</h2><p>Drag the slider to compare. The illustration is conceptual.</p></div>
+    <div class="ba reveal" id="ba" style="--pos:50%">
+      <div class="layer before"><svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Shirt before cleaning: stains are visible on the fabric">
+        <rect width="640" height="360" fill="#d9d2c4"/>
+        <path d="M250 60 150 120l35 70 50-20v150h170V170l50 20 35-70-100-60c-14 36-42 50-70 50s-56-14-70-50z" fill="#cbbfa9" stroke="#a89b82" stroke-width="3"/>
+        <ellipse cx="290" cy="210" rx="30" ry="20" fill="#8a6a45" opacity=".55"/><ellipse cx="360" cy="260" rx="22" ry="30" fill="#6f5b4a" opacity=".5"/><ellipse cx="330" cy="150" rx="16" ry="12" fill="#7b5b3a" opacity=".5"/><ellipse cx="220" cy="140" rx="14" ry="10" fill="#6f5b4a" opacity=".5"/>
+      </svg><span class="tag l">Before</span></div>
+      <div class="layer after"><svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Shirt after cleaning: the fabric is clean">
+        <rect width="640" height="360" fill="#e8f5f1"/>
+        <path d="M250 60 150 120l35 70 50-20v150h170V170l50 20 35-70-100-60c-14 36-42 50-70 50s-56-14-70-50z" fill="#ffffff" stroke="#bfe0d6" stroke-width="3"/>
+        <path d="M320 110v220M300 150h6M300 200h6M300 250h6" stroke="#d4e8e1" stroke-width="3" stroke-linecap="round"/>
+        <g fill="#0e8a6f" opacity=".7"><path d="M470 90l6 14 14 6-14 6-6 14-6-14-14-6 14-6z"/><path d="M170 250l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/></g>
+      </svg><span class="tag r">After</span></div>
+      <div class="handle"></div>
+      <input type="range" min="5" max="95" value="50" id="ba-range" aria-label="Before and after comparison: slider position">
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal"><span class="eyebrow">Reviews</span><h2>What customers say</h2></div>
+    <div class="grid rev-grid">
+      <figure class="review reveal" style="margin:0"><div class="stars" aria-label="5 out of 5">★★★★★</div><p>I ordered dry cleaning for my coat in a minute and the courier came in the evening. Four days later the coat came back like new.</p><figcaption class="who"><span class="avatar">A<img class="ph" src="{{ url_for('static', filename='img/avatar-1.jpg') }}" alt="" loading="lazy" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()"></span><div><b>Aidar K.</b><br><span class="muted">Almaty</span></div></figcaption></figure>
+      <figure class="review reveal" style="margin:0"><div class="stars" aria-label="5 out of 5">★★★★★</div><p>I liked that the price is visible right away and does not change. The statuses in my account show where my items are.</p><figcaption class="who"><span class="avatar">D<img class="ph" src="{{ url_for('static', filename='img/avatar-2.jpg') }}" alt="" loading="lazy" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()"></span><div><b>Dinara S.</b><br><span class="muted">Astana</span></div></figcaption></figure>
+      <figure class="review reveal" style="margin:0"><div class="stars" aria-label="4 out of 5">★★★★☆</div><p>I handed in bedding and a dress. Everything was packed neatly and the stain on the dress is gone. I would like narrower delivery windows.</p><figcaption class="who"><span class="avatar">M<img class="ph" src="{{ url_for('static', filename='img/avatar-3.jpg') }}" alt="" loading="lazy" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()"></span><div><b>Maria L.</b><br><span class="muted">Shymkent</span></div></figcaption></figure>
+    </div>
+    <p class="demo-note">The reviews on this page are demo examples for a student project, not real customers.</p>
+  </div>
+</section>
+
+<section class="section tint" id="faq">
+  <div class="container">
+    <div class="section-head reveal"><span class="eyebrow">Questions</span><h2>Frequently asked questions</h2></div>
+    <div class="faq reveal">
+      <details><summary>How much does courier delivery cost?</summary><p>In this demo version the courier is included in the order price and is not charged separately.</p></details>
+      <details><summary>How soon will I get my items back?</summary><p>Usually 2–5 days depending on the item. The lead time is shown in the catalog. With the "Express" option items return the next day.</p></details>
+      <details><summary>Can I cancel an order?</summary><p>Yes. While the order is "Accepted" you can cancel it on the order page. Once the items are in work, cancelling is no longer possible.</p></details>
+      <details><summary>How do discounts work?</summary><p>10 or more items in an order give 10%. Promo codes WELCOME10 and STUDENT15 give 10% and 15%. Bonus points: from 100 points 5%, from 300 points 10%. The best discount is applied.</p></details>
+      <details><summary>How do I pay?</summary><p>There is no online payment in this version. You pay the courier on receipt: cash, card or Kaspi QR.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta reveal">
+      <div><h2>Ready to hand your clothes to careful hands?</h2><p>Checkout takes about two minutes.</p></div>
+      <a class="btn lg" href="{{ url_for('new_order') }}">Place order</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/home.js') }}"></script>{% endblock %}

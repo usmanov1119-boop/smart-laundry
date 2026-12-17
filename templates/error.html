@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ title }} — Smart Laundry{% endblock %}
+{% block content %}
+<div class="container page"><div class="state bad"><div class="ico">{{ icon('alert') }}</div><h3>{{ title }}</h3><p>{{ text }}</p><a class="btn" href="{{ url_for('index') }}">Back to home</a></div></div>
+{% endblock %}

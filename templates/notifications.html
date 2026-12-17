@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Notifications — Smart Laundry{% endblock %}
+{% block content %}
+<div class="container page">
+  <div class="page-head"><div><span class="eyebrow">Account</span><h1>Notifications</h1></div>
+    {% if notes and unread %}<form method="post"><button class="btn ghost" type="submit">Mark all as read</button></form>{% endif %}</div>
+  <div class="card">
+    {% for n in notes %}
+    <div class="note-item {{ '' if n.is_read else 'unread' }}"><div><div>{{ msg(n.message) }}</div>
+      <div class="hint">{{ n.created_at[:16] }}{% if n.order_id %} · <a href="{{ url_for('order_detail', order_id=n.order_id) }}">order #{{ n.order_id }}</a>{% endif %}</div></div></div>
+    {% else %}
+    <div class="state"><div class="ico">{{ icon('bell') }}</div><h3>No notifications yet</h3><p>We will write to you when your order status changes.</p><a class="btn" href="{{ url_for('services') }}">Choose services</a></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

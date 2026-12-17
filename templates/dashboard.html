@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}My account — Smart Laundry{% endblock %}
+{% macro order_rows(rows, kind) %}
+  {% for o in rows %}
+  <div class="order-row">
+    <div class="title">Order #{{ o.id }} <span class="status {{ o.status }}">{{ label_of(o.status) }}</span></div>
+    <div class="sub">{{ o.created_at[:16] }} · {{ o.pieces }} {{ 'item' if o.pieces == 1 else 'items' }} · {{ money(o.total) }} ₸</div>
+    <div class="acts">
+      <a class="btn sm ghost" href="{{ url_for('order_detail', order_id=o.id) }}">Open</a>
+      <button class="btn sm soft" type="button" data-repeat="{{ o.id }}">{{ icon('repeat') }} Repeat</button>
+    </div>
+  </div>
+  {% endfor %}
+{% endmacro %}
+{% block content %}
+<div class="container page">
+  <div class="page-head"><div><span class="eyebrow">My account</span><h1>Hello, {{ g.user.username }}</h1></div><a class="btn" href="{{ url_for('new_order') }}">New order</a></div>
+
+  <div class="account">
+    <div class="side" role="tablist" aria-label="Account sections" aria-orientation="vertical">
+      <button role="tab" id="t-overview" aria-controls="p-overview" aria-selected="true" data-tab="overview">{{ icon('home') }}Overview</button>
+      <button role="tab" id="t-orders" aria-controls="p-orders" aria-selected="false" data-tab="orders">{{ icon('box') }}Orders{% if active %}<span class="badge">{{ active|length }}</span>{% endif %}</button>
+      <button role="tab" id="t-addresses" aria-controls="p-addresses" aria-selected="false" data-tab="addresses">{{ icon('pin') }}Addresses</button>
+      <button role="tab" id="t-payment" aria-controls="p-payment" aria-selected="false" data-tab="payment">{{ icon('card') }}Payment</button>
+      <button role="tab" id="t-notifications" aria-controls="p-notifications" aria-selected="false" data-tab="notifications">{{ icon('bell') }}Notifications{% if unread %}<span class="badge">{{ unread }}</span>{% endif %}</button>
+      <button role="tab" id="t-bonuses" aria-controls="p-bonuses" aria-selected="false" data-tab="bonuses">{{ icon('gift') }}Bonuses</button>
+      <button role="tab" id="t-profile" aria-controls="p-profile" aria-selected="false" data-tab="profile">{{ icon('settings') }}Profile</button>
+    </div>
+
+    <div>
+      <!-- Overview -->
+      <section class="tab-panel" id="p-overview" role="tabpanel" aria-labelledby="t-overview">
+        <div class="grid stat-grid">
+          <div class="stat"><div class="n">{{ stats.orders_count }}</div><div class="t">orders</div></div>
+          <div class="stat"><div class="n">{{ stats.active }}</div><div class="t">in progress</div></div>
+          <div class="stat"><div class="n">{{ money(stats.spent) }}</div><div class="t">spent, ₸</div></div>
+          <div class="stat"><div class="n">{{ g.user.points }}</div><div class="t">bonus points</div></div>
+        </div>
+        <div class="card"><h2>Active orders</h2>
+          {% if active %}{{ order_rows(active, 'active') }}
+          {% else %}<div class="state"><div class="ico">{{ icon('inbox') }}</div><h3>No active orders</h3><p>Place an order and its status will appear here.</p><a class="btn" href="{{ url_for('new_order') }}">Place order</a></div>{% endif %}
+        </div>
+      </section>
+
+      <!-- Orders history -->
+      <section class="tab-panel" id="p-orders" role="tabpanel" aria-labelledby="t-orders" hidden>
+        <div class="card"><h2>Active</h2>
+          {% if active %}{{ order_rows(active, 'active') }}{% else %}<p class="muted">No active orders.</p>{% endif %}</div>
+        <div class="card"><h2>Order history</h2>
+          {% if history %}{{ order_rows(history, 'history') }}{% else %}<p class="muted">No completed orders yet.</p>{% endif %}</div>
+      </section>
+
+      <!-- Addresses (demo data in the browser) -->
+      <section class="tab-panel" id="p-addresses" role="tabpanel" aria-labelledby="t-addresses" hidden>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px"><h2 style="margin:0">Saved addresses</h2><button class="btn sm" type="button" id="addr-add">+ Add</button></div>
+          <div id="addr-list"></div>
+          <p class="hint" style="margin-top:14px">Addresses are stored in this browser and filled in at checkout.</p>
+        </div>
+      </section>
+
+      <!-- Payment preference (no cards are stored) -->
+      <section class="tab-panel" id="p-payment" role="tabpanel" aria-labelledby="t-payment" hidden>
+        <div class="card"><h2>Default payment method</h2>
+          <div class="opt-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))" id="pay-opts">
+            <label class="opt"><input type="radio" name="pay" value="cash"><span>Cash<small>to the courier on receipt</small></span></label>
+            <label class="opt"><input type="radio" name="pay" value="card"><span>Card to the courier<small>via terminal</small></span></label>
+            <label class="opt"><input type="radio" name="pay" value="qr"><span>Kaspi QR<small>to the courier on receipt</small></span></label></div>
+          <p class="notice info" style="margin-top:16px">We do not collect or store bank card data: you pay the courier when you receive your items.</p>
+        </div>
+      </section>
+
+      <!-- Notifications (real, from server) -->
+      <section class="tab-panel" id="p-notifications" role="tabpanel" aria-labelledby="t-notifications" hidden>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px"><h2 style="margin:0">Notifications</h2>
+            {% if unread %}<form method="post" action="{{ url_for('notifications') }}"><input type="hidden" name="back" value="{{ url_for('dashboard') }}#notifications"><button class="btn sm ghost" type="submit">Mark all read</button></form>{% endif %}</div>
+          {% for n in notes[:15] %}
+          <div class="note-item {{ '' if n.is_read else 'unread' }}"><div><div>{{ msg(n.message) }}</div><div class="hint">{{ n.created_at[:16] }}{% if n.order_id %} · <a href="{{ url_for('order_detail', order_id=n.order_id) }}">order #{{ n.order_id }}</a>{% endif %}</div></div></div>
+          {% else %}<div class="state"><div class="ico">{{ icon('bell') }}</div><h3>All quiet</h3><p>Order status messages will appear here.</p></div>{% endfor %}
+        </div>
+      </section>
+
+      <!-- Bonuses -->
+      <section class="tab-panel" id="p-bonuses" role="tabpanel" aria-labelledby="t-bonuses" hidden>
+        <div class="card"><h2>Bonuses and discounts</h2>
+          {% set pts = g.user.points %}
+          <div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:2.4rem;font-weight:800;letter-spacing:-.03em">{{ pts }}</span><span class="muted">points</span></div>
+          {% set target = 100 if pts < 100 else (300 if pts < 300 else 300) %}
+          <div class="tier"><div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ target }}" aria-valuenow="{{ [pts, target]|min }}"><i style="width: {{ ([pts / target * 100, 100]|min)|round }}%"></i></div>
+            <span class="hint">{% if pts >= 300 %}The maximum 10% discount is already active.{% elif pts >= 100 %}You have a 5% discount now. To reach 10% you need {{ 300 - pts }} points.{% else %}To reach the 5% discount you need {{ 100 - pts }} points.{% endif %}</span></div>
+          <p class="muted">We give 1 point for every 100 ₸ of a delivered order. From 100 points the discount is 5%, from 300 points 10%. Saved so far: <b>{{ money(stats.saved) }} ₸</b>.</p>
+        </div>
+        <div class="card"><h2>Promo codes</h2>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+            <div class="addr" style="margin:0"><div><b>WELCOME10</b><span class="muted">−10% off the order</span></div></div>
+            <div class="addr" style="margin:0"><div><b>STUDENT15</b><span class="muted">−15% off the order</span></div></div></div>
+          <p class="hint" style="margin-top:12px">The best discount is applied; discounts do not add up.</p>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section class="tab-panel" id="p-profile" role="tabpanel" aria-labelledby="t-profile" hidden>
+        <form class="card" id="profile-form" novalidate>
+          <h2>Profile settings</h2>
+          <div class="field"><label for="pr-login">Username</label><input class="input" id="pr-login" value="{{ g.user.username }}" disabled></div>
+          <div class="row">
+            <div class="field"><label for="pr-name">Name</label><input class="input" id="pr-name" autocomplete="name"><span class="err">At least 2 characters.</span></div>
+            <div class="field"><label for="pr-phone">Phone</label><input class="input" id="pr-phone" type="tel" autocomplete="tel" placeholder="+7 700 123 45 67"><span class="err">Use the format +7 700 123 45 67.</span></div></div>
+          <div class="field"><label for="pr-email">E-mail</label><input class="input" id="pr-email" type="email" autocomplete="email"><span class="err">Check the e-mail.</span></div>
+          <p class="hint" style="margin-bottom:16px">Name, phone and e-mail are saved in this browser and filled in at checkout.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Save</button><a class="btn ghost" href="{{ url_for('logout') }}">Log out</a></div>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/account.js') }}"></script>{% endblock %}

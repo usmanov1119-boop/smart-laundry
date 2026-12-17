@@ -1,0 +1,113 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Smart Laundry — dry cleaning with a courier{% endblock %}</title>
+  <meta name="description" content="{% block description %}Online dry cleaning with a free courier call: choose items, see the price right away and follow the order status.{% endblock %}">
+  <meta name="theme-color" content="#0e8a6f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230e8a6f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-user="{{ g.user.username if g.user else '' }}" data-role="{{ g.user.role if g.user else '' }}">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header" id="header">
+  <div class="container header-in">
+    <a class="logo" href="{{ url_for('index') }}" aria-label="Smart Laundry — home">
+      <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M8 13c1.5-1.5 2.5 1.5 4 0s2.5 1.5 4 0" stroke-linecap="round"/></svg></span>
+      Smart Laundry
+    </a>
+    <nav class="nav" aria-label="Main menu">
+      <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Home</a>
+      <a href="{{ url_for('services') }}" {% if request.endpoint == 'services' %}aria-current="page"{% endif %}>Services</a>
+      <a href="{{ url_for('index') }}#prices">Prices</a>
+      <a href="{{ url_for('index') }}#how">How it works</a>
+      {% if g.user and g.user.role == 'admin' %}<a href="{{ url_for('admin') }}" {% if request.endpoint == 'admin' %}aria-current="page"{% endif %}>Staff panel</a>
+      {% else %}<a href="{{ url_for('dashboard') }}#orders">My orders</a>
+      <a href="{{ url_for('dashboard') }}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>My account</a>{% endif %}
+    </nav>
+    <div class="header-actions">
+      {% if not (g.user and g.user.role == 'admin') %}<button class="icon-btn" type="button" data-open-cart aria-label="Cart">{{ icon('cart') }}<span class="badge count-dot" data-cart-count hidden>0</span></button>{% endif %}
+      {% if g.user %}<a class="icon-btn" href="{{ url_for('notifications') }}" aria-label="Notifications{% if unread %}: {{ unread }} new{% endif %}">{{ icon('bell') }}{% if unread %}<span class="badge count-dot">{{ unread }}</span>{% endif %}</a>{% endif %}
+      {% if not (g.user and g.user.role == 'admin') %}<a class="btn sm" href="{{ url_for('new_order') }}">Place order</a>{% endif %}
+      <button class="icon-btn burger" type="button" data-open-menu aria-label="Open menu" aria-expanded="false">{{ icon('menu') }}</button>
+    </div>
+  </div>
+</header>
+
+<div class="sheet-menu" id="sheet-menu" aria-hidden="true">
+  <div class="scrim" data-close-menu></div>
+  <nav aria-label="Mobile menu">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>Menu</b><button class="icon-btn" type="button" data-close-menu aria-label="Close menu">{{ icon('close') }}</button></div>
+    <a href="{{ url_for('index') }}">Home</a>
+    <a href="{{ url_for('services') }}">Services</a>
+    <a href="{{ url_for('index') }}#prices">Prices</a>
+    <a href="{{ url_for('index') }}#how">How it works</a>
+    {% if g.user and g.user.role == 'admin' %}<a href="{{ url_for('admin') }}">Staff panel</a>{% else %}<a href="{{ url_for('dashboard') }}#orders">My orders</a>
+    <a href="{{ url_for('dashboard') }}">My account</a>{% endif %}
+    {% if g.user %}<a href="{{ url_for('logout') }}">Log out ({{ g.user.username }})</a>{% else %}<a href="{{ url_for('login') }}">Log in</a><a href="{{ url_for('register') }}">Register</a>{% endif %}
+    {% if not (g.user and g.user.role == 'admin') %}<a class="btn lg" href="{{ url_for('new_order') }}">Place order</a>{% endif %}
+  </nav>
+</div>
+
+<main id="main">
+  {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+  <div class="container flashes" role="status">{% for category, message in messages %}<div class="flash {{ category }}">{{ msg(message) }}</div>{% endfor %}</div>
+  {% endif %}{% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="{{ url_for('index') }}"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg></span>Smart Laundry</a>
+        <p style="max-width:320px;font-size:.92rem">Dry cleaning and laundry with a courier. We collect your items, clean them with care and return them at a time that suits you.</p>
+      </div>
+      <div><h3>Service</h3><ul>
+        <li><a href="{{ url_for('services') }}">Service catalog</a></li><li><a href="{{ url_for('index') }}#prices">Prices</a></li>
+        <li><a href="{{ url_for('index') }}#how">How it works</a></li><li><a href="{{ url_for('index') }}#faq">FAQ</a></li></ul></div>
+      <div><h3>Account</h3><ul>
+        <li><a href="{{ url_for('dashboard') }}">My account</a></li><li><a href="{{ url_for('dashboard') }}#orders">My orders</a></li>
+        {% if g.user %}<li><a href="{{ url_for('logout') }}">Log out</a></li>{% else %}<li><a href="{{ url_for('login') }}">Log in</a></li><li><a href="{{ url_for('register') }}">Register</a></li>{% endif %}</ul></div>
+      <div><h3>Contacts</h3><ul>
+        <li>Demo project, contacts are fictional</li><li>+7 700 000 00 00</li><li>hello@laundry.example</li><li>Daily, 08:00–22:00</li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Smart Laundry. Student project: design patterns.</span><span>Currency: Kazakhstani tenge (₸)</span></div>
+  </div>
+</footer>
+
+<nav class="tabbar" aria-label="Quick navigation">
+  <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>{{ icon('home') }}Home</a>
+  <a href="{{ url_for('services') }}" {% if request.endpoint == 'services' %}aria-current="page"{% endif %}>{{ icon('grid') }}Services</a>
+  {% if g.user and g.user.role == 'admin' %}
+  <a href="{{ url_for('admin') }}" {% if request.endpoint == 'admin' %}aria-current="page"{% endif %}>{{ icon('box') }}Orders</a>
+  <a href="{{ url_for('logout') }}">{{ icon('user') }}Log out</a>
+  {% else %}
+  <button type="button" data-open-cart>{{ icon('cart') }}Cart<span class="badge" data-cart-count hidden>0</span></button>
+  <a href="{{ url_for('dashboard') }}#orders">{{ icon('box') }}Orders</a>
+  <a href="{{ url_for('dashboard') }}" {% if request.endpoint in ('dashboard', 'admin') %}aria-current="page"{% endif %}>{{ icon('user') }}Account</a>
+  {% endif %}
+</nav>
+
+<div class="drawer-root" id="cart-root" aria-hidden="true">
+  <div class="scrim" data-close-cart></div>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div class="drawer-head"><h2 id="cart-title" style="font-size:1.25rem">Cart</h2><button class="icon-btn" type="button" data-close-cart aria-label="Close cart">{{ icon('close') }}</button></div>
+    <div class="drawer-body" id="cart-body"></div>
+    <div class="drawer-foot" id="cart-foot"></div>
+  </aside>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script type="application/json" id="catalog-data">{{ catalog|tojson }}</script>
+<script type="application/json" id="icons-data">{{ {
+  'shirt': icon('shirt'), 'trousers': icon('trousers'), 'coat': icon('coat'), 'jacket': icon('jacket'), 'shoes': icon('shoes'),
+  'suit': icon('suit'), 'dress': icon('dress'), 'bedding': icon('bedding'), 'leather': icon('leather'), 'silk': icon('silk'),
+  'alert': icon('alert'), 'inbox': icon('inbox'), 'cart': icon('cart') }|tojson }}</script>
+<script src="{{ url_for('static', filename='js/core.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Services and prices — Smart Laundry{% endblock %}
+{% block description %}Dry cleaning and laundry catalog: search, filters, prices and lead times. Add items to the cart and order with a courier.{% endblock %}
+{% block content %}
+<div class="container page">
+  <div class="page-head"><div><span class="eyebrow">Catalog</span><h1>Services and prices</h1></div>
+    {% if not (g.user and g.user.role == 'admin') %}<button class="btn ghost" type="button" data-open-cart>{{ icon('cart') }} Cart <span class="badge" data-cart-count hidden>0</span></button>{% endif %}</div>
+
+  <div class="toolbar">
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label class="sr-only" for="q">Search services</label>
+      <input id="q" class="input" type="search" placeholder="Search: coat, dress, bedding…" autocomplete="off"></div>
+    <div class="filters" id="filters" role="group" aria-label="Categories"></div>
+    <div class="result-note" id="result-note" aria-live="polite"></div>
+  </div>
+
+  <div class="grid svc-grid" id="grid" aria-busy="true">
+    <div class="skeleton sk-card"></div><div class="skeleton sk-card"></div><div class="skeleton sk-card"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/services.js') }}"></script>{% endblock %}

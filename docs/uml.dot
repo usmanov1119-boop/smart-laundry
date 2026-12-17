@@ -1,0 +1,41 @@
+digraph G {
+  rankdir=BT; fontname="Helvetica"; node [shape=record, fontname="Helvetica", fontsize=10, style=filled, fillcolor="#f4f8ff"]; edge [fontname="Helvetica", fontsize=9];
+  AppConfig [label="{AppConfig «Singleton»|- _instance\l|+ db_path, outbox_path\l+ garments, promo_codes\l}"];
+  Database [label="{Database «Singleton»|- _instance\l|+ connect()\l+ session()\l+ init_schema()\l}"];
+  Service [label="{«abstract» Service|+ garment, base_price\l|+ cost()\l+ description()\l}", fillcolor="#e8ffe8"];
+  Wash [label="{WashService|x1.0}", fillcolor="#e8ffe8"]; Dry [label="{DryCleanService|x2.0}", fillcolor="#e8ffe8"]; Iron [label="{IronService|x0.6}", fillcolor="#e8ffe8"];
+  ServiceFactory [label="{ServiceFactory «Factory Method»|+ create(kind, garment, price)\l}", fillcolor="#e8ffe8"];
+  Dec [label="{ServiceDecorator «Decorator»|- inner: Service\l|+ cost()\l}", fillcolor="#fff4e0"];
+  Stain [label="{StainRemoval|+200}", fillcolor="#fff4e0"]; Frag [label="{Fragrance|+100}", fillcolor="#fff4e0"]; Exp [label="{Express|x1.3}", fillcolor="#fff4e0"];
+  Builder [label="{OrderBuilder «Builder»|+ add_item()\l+ with_promo()\l+ build(): Order\l}", fillcolor="#f0e8ff"];
+  Strategy [label="{«interface» DiscountStrategy|+ percent(ctx)\l}", fillcolor="#ffe8e8"];
+  No [label="NoDiscount", fillcolor="#ffe8e8"]; Bulk [label="BulkDiscount", fillcolor="#ffe8e8"]; Loy [label="LoyaltyDiscount", fillcolor="#ffe8e8"]; Promo [label="PromoDiscount", fillcolor="#ffe8e8"];
+  State [label="{«interface» OrderState «State»|+ next_state()\l+ can_cancel\l}", fillcolor="#e8f0ff"];
+  NewS [label="New/Washing/Drying/\lReady/Delivered/Cancelled", fillcolor="#e8f0ff"];
+  Subject [label="{OrderSubject «Observer»|+ attach() detach()\l+ notify(event)\l}", fillcolor="#e0f7f7"];
+  Observer [label="{«interface» Observer|+ update(event)\l}", fillcolor="#e0f7f7"];
+  Obs [label="InAppNotifier\lEmailNotifier\lSmsNotifier\lLoyaltyObserver", fillcolor="#e0f7f7"];
+  Facade [label="{LaundryFacade «Facade»|+ price_preview()\l+ place_order()\l+ advance_order()\l+ cancel_order()\l}", fillcolor="#fffbd0"];
+  Flask [label="{Flask routes (app.py)}", fillcolor="#eeeeee"];
+  Wash->Service [arrowhead=empty]; Dry->Service [arrowhead=empty]; Iron->Service [arrowhead=empty];
+  Dec->Service [arrowhead=empty]; Dec->Service [label="wraps", style=dashed];
+  Stain->Dec [arrowhead=empty]; Frag->Dec [arrowhead=empty]; Exp->Dec [arrowhead=empty];
+  ServiceFactory->Service [label="creates", style=dashed];
+  Builder->ServiceFactory [label="uses", style=dashed]; Builder->Dec [label="apply_extras", style=dashed]; Builder->Strategy [label="choose_strategy", style=dashed];
+  No->Strategy [arrowhead=empty]; Bulk->Strategy [arrowhead=empty]; Loy->Strategy [arrowhead=empty]; Promo->Strategy [arrowhead=empty];
+  NewS->State [arrowhead=empty];
+  Obs->Observer [arrowhead=empty]; Subject->Observer [label="notifies *", arrowhead=odiamond];
+  Facade->Builder [label="builds order"]; Facade->State [label="status change"]; Facade->Subject [label="notifies"];
+  Flask->Facade; Facade->Database [label="via repository", style=dashed]; Database->AppConfig [style=dashed, label="reads"];
+
+  SmsProvider [label="{«interface» SmsProvider|+ send(username, text)\l}", fillcolor="#fde8f5"];
+  Adapter [label="{LegacySmsAdapter «Adapter»|- gateway\l|+ send(username, text)\l}", fillcolor="#fde8f5"];
+  Gateway [label="{LegacySmsGateway «foreign class»|+ push_message(recipient_id, body)\l}", fillcolor="#fde8f5"];
+  Adapter->SmsProvider [arrowhead=empty]; Adapter->Gateway [label="calls", style=dashed];
+  Obs->SmsProvider [label="SmsNotifier uses", style=dashed];
+  Command [label="{«interface» Command|+ execute()\l+ undo()\l+ describe()\l}", fillcolor="#f5f0e0"];
+  Cmds [label="AdvanceOrderCommand\lCancelOrderCommand", fillcolor="#f5f0e0"];
+  History [label="{CommandHistory «Invoker»|+ run(cmd)\l+ undo_last()\l+ recent(n)\l}", fillcolor="#f5f0e0"];
+  Cmds->Command [arrowhead=empty]; History->Command [label="stores *", arrowhead=odiamond];
+  Cmds->Facade [label="receiver", style=dashed]; Facade->History [label="uses"];
+}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Register — Smart Laundry{% endblock %}
+{% block content %}
+<div class="container auth">
+  <form method="post" class="card">
+    <h1>Create an account</h1><p class="muted" style="margin-bottom:22px">One minute and you can place orders.</p>
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="field"><label for="u">Username</label><input class="input" id="u" name="username" minlength="3" autocomplete="username" required autofocus><span class="hint">At least 3 characters</span></div>
+    <div class="field"><label for="p">Password</label><input class="input" id="p" name="password" type="password" minlength="6" autocomplete="new-password" required><span class="hint">At least 6 characters</span></div>
+    <button class="btn lg block" type="submit">Sign up</button>
+    <p class="hint" style="margin-top:16px;text-align:center">Already have an account? <a href="{{ url_for('login', next=next) }}">Log in</a></p>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in — Smart Laundry{% endblock %}
+{% block content %}
+<div class="container auth">
+  <form method="post" class="card" novalidate>
+    <h1>Log in</h1><p class="muted" style="margin-bottom:22px">To place an order and follow its status.</p>
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="field"><label for="u">Username</label><input class="input" id="u" name="username" autocomplete="username" required autofocus></div>
+    <div class="field"><label for="p">Password</label><input class="input" id="p" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn lg block" type="submit">Log in</button>
+    <p class="hint" style="margin-top:16px;text-align:center">No account yet? <a href="{{ url_for('register', next=next) }}">Sign up</a><br>Demo: demo / demo123</p>
+  </form>
+</div>
+{% endblock %}
