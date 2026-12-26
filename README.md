@@ -1,8 +1,7 @@
-# Smart Laundry Service
 
 ## Video Exam(Smart Laundry)
-
 [Watch on YouTube](https://youtu.be/Fg2Zdj2c4pQ?si=NVlu1s7TTzjEmgm5)
+# Smart Laundry Service
 
 
 Flask + SQLite web app: choose garments and laundry services, add extras, get an automatic price,
