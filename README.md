@@ -1,6 +1,6 @@
 
 ## Video Exam(Smart Laundry)
-[Watch on YouTube my video exam](https://youtu.be/Fg2Zdj2c4pQ?si=NVlu1s7TTzjEmgm5)
+[Watch on YouTube](https://youtu.be/Fg2Zdj2c4pQ?si=NVlu1s7TTzjEmgm5)
 # Smart Laundry Service
 
 
